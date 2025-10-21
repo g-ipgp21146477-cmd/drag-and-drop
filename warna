@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Drag and Drop Warna</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .draggable {
+            cursor: grab;
+            transition: transform 0.2s ease;
+        }
+        
+        .draggable:hover {
+            transform: scale(1.05);
+        }
+        
+        .draggable.dragging {
+            cursor: grabbing;
+            transform: rotate(5deg) scale(1.1);
+            opacity: 0.8;
+            z-index: 1000;
+        }
+        
+        .drop-zone {
+            transition: all 0.3s ease;
+            border: 3px dashed transparent;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .match-animation {
+            animation: matchSuccess 0.6s ease-in-out;
+        }
+        
+        @keyframes matchSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); background-color: #10b981; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        .celebration {
+            animation: celebrate 1s ease-in-out;
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-purple-400 via-pink-300 to-blue-300 p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2 drop-shadow-lg">🎨 Permainan Drag & Drop Warna</h1>
+            <p class="text-white text-lg">Seret imej ke zon warna yang betul!</p>
+            <div class="mt-4 bg-white/20 backdrop-blur-sm rounded-lg p-4 inline-block">
+                <p class="text-white font-semibold">Skor: <span id="score" class="text-yellow-300">0</span></p>
+            </div>
+        </div>
+
+        <!-- Drop Zones -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Red Zone -->
+            <div class="drop-zone bg-red-500/80 backdrop-blur-sm rounded-xl p-6 min-h-32 flex flex-col items-center justify-center" 
+                 data-color="red">
+                <h3 class="text-white text-2xl font-bold mb-2">🔴 MERAH</h3>
+                <div class="text-white text-sm text-center">Seret imej merah ke sini</div>
+            </div>
+            
+            <!-- Yellow Zone -->
+            <div class="drop-zone bg-yellow-500/80 backdrop-blur-sm rounded-xl p-6 min-h-32 flex flex-col items-center justify-center" 
+                 data-color="yellow">
+                <h3 class="text-white text-2xl font-bold mb-2">🟡 KUNING</h3>
+                <div class="text-white text-sm text-center">Seret imej kuning ke sini</div>
+            </div>
+            
+            <!-- Blue Zone -->
+            <div class="drop-zone bg-blue-500/80 backdrop-blur-sm rounded-xl p-6 min-h-32 flex flex-col items-center justify-center" 
+                 data-color="blue">
+                <h3 class="text-white text-2xl font-bold mb-2">🔵 BIRU</h3>
+                <div class="text-white text-sm text-center">Seret imej biru ke sini</div>
+            </div>
+        </div>
+
+        <!-- Draggable Items -->
+        <div class="bg-white/20 backdrop-blur-sm rounded-xl p-6">
+            <h3 class="text-white text-xl font-bold mb-4 text-center">Seret Imej-imej Ini:</h3>
+            <div id="draggable-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Mixed Items - Randomly arranged -->
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="blue">
+                    <div class="text-4xl mb-2">🐋</div>
+                    <div class="text-sm font-semibold text-blue-600">Ikan Paus</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="red">
+                    <div class="text-4xl mb-2">🦞</div>
+                    <div class="text-sm font-semibold text-red-600">Udang</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="yellow">
+                    <div class="text-4xl mb-2">🍌</div>
+                    <div class="text-sm font-semibold text-yellow-600">Pisang</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="red">
+                    <div class="text-4xl mb-2">🦋</div>
+                    <div class="text-sm font-semibold text-red-600">Rama-rama</div>
+                </div>
+
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="red">
+                    <div class="text-4xl mb-2">🍎</div>
+                    <div class="text-sm font-semibold text-red-600">Epal Merah</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="yellow">
+                    <div class="text-4xl mb-2">☀️</div>
+                    <div class="text-sm font-semibold text-yellow-600">Matahari</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="blue">
+                    <div class="text-4xl mb-2">🌊</div>
+                    <div class="text-sm font-semibold text-blue-600">Ombak Laut</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="red">
+                    <div class="text-4xl mb-2">🌹</div>
+                    <div class="text-sm font-semibold text-red-600">Bunga Ros</div>
+                </div>
+
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="yellow">
+                    <div class="text-4xl mb-2">🐥</div>
+                    <div class="text-sm font-semibold text-yellow-600">Anak Ayam</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="blue">
+                    <div class="text-4xl mb-2">🚙</div>
+                    <div class="text-sm font-semibold text-blue-600">Kereta Biru</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="red">
+                    <div class="text-4xl mb-2">🚗</div>
+                    <div class="text-sm font-semibold text-red-600">Kereta Merah</div>
+                </div>
+                
+                <div class="draggable bg-white rounded-lg p-4 text-center shadow-lg" data-color="yellow">
+                    <div class="text-4xl mb-2">🌻</div>
+                    <div class="text-sm font-semibold text-yellow-600">Bunga Matahari</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="text-center mt-6">
+            <button id="resetBtn" class="bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/30 transition-all duration-300 transform hover:scale-105">
+                🔄 Mula Semula
+            </button>
+        </div>
+
+        <!-- Success Message -->
+        <div id="successMessage" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl p-8 text-center max-w-md mx-4">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold text-green-600 mb-2">Tahniah!</h2>
+                <p class="text-gray-600 mb-4">Anda telah berjaya menyelesaikan permainan!</p>
+                <button id="playAgainBtn" class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                    Main Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let draggedElement = null;
+        
+        // Initialize drag and drop functionality
+        function initializeDragAndDrop() {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            // Add drag event listeners to draggable items
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', handleDragStart);
+                draggable.addEventListener('dragend', handleDragEnd);
+                draggable.draggable = true;
+            });
+            
+            // Add drop event listeners to drop zones
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+        }
+        
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        }
+        
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            if (draggedElement) {
+                const draggedColor = draggedElement.dataset.color;
+                const dropZoneColor = this.dataset.color;
+                
+                if (draggedColor === dropZoneColor) {
+                    // Correct match! - Remove the matched item immediately
+                    score += 10;
+                    updateScore();
+                    
+                    // Play celebration sounds
+                    playCelebrationSounds();
+                    
+                    // Add celebration animation to drop zone
+                    this.classList.add('celebration');
+                    setTimeout(() => {
+                        this.classList.remove('celebration');
+                    }, 1000);
+                    
+                    // Remove the dragged element immediately
+                    if (draggedElement && draggedElement.parentNode) {
+                        draggedElement.remove();
+                        checkGameComplete();
+                    }
+                } else {
+                    // Wrong match - shake animation and show ALL items again (including previously removed ones)
+                    draggedElement.style.animation = 'shake 0.5s ease-in-out';
+                    setTimeout(() => {
+                        if (draggedElement) {
+                            draggedElement.style.animation = '';
+                        }
+                        // Reset score and show all items again
+                        score = 0;
+                        updateScore();
+                        resetAllItems();
+                    }, 500);
+                }
+            }
+            
+            draggedElement = null;
+        }
+        
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+        
+        function playCelebrationSounds() {
+            // Create celebration message with sound effects
+            const celebrationMessages = ['Tahniah! 👏', 'Bagus! 🎉', 'Hebat! ⭐', 'Syabas! 🏆'];
+            const randomMessage = celebrationMessages[Math.random() * celebrationMessages.length | 0];
+            
+            // Create floating message
+            const messageDiv = document.createElement('div');
+            messageDiv.textContent = randomMessage;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 20px;
+                font-size: 24px;
+                font-weight: bold;
+                z-index: 9999;
+                animation: celebrateMessage 2s ease-out forwards;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // Remove message after animation
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 2000);
+        }
+        
+        function checkGameComplete() {
+            const remainingItems = document.querySelectorAll('.draggable');
+            if (remainingItems.length === 0) {
+                setTimeout(() => {
+                    document.getElementById('successMessage').classList.remove('hidden');
+                }, 500);
+            }
+        }
+        
+        function resetAllItems() {
+            // Remove all existing draggable items
+            const container = document.getElementById('draggable-container');
+            container.innerHTML = '';
+            
+            // Recreate ALL items (including previously matched ones)
+            const items = [
+                {color: 'red', emoji: '🦞', name: 'Udang'},
+                {color: 'red', emoji: '🍎', name: 'Epal Merah'},
+                {color: 'red', emoji: '🌹', name: 'Bunga Ros'},
+                {color: 'red', emoji: '🚗', name: 'Kereta Merah'},
+                {color: 'red', emoji: '🦋', name: 'Rama-rama'},
+                {color: 'yellow', emoji: '🐥', name: 'Anak Ayam'},
+                {color: 'yellow', emoji: '🍌', name: 'Pisang'},
+                {color: 'yellow', emoji: '☀️', name: 'Matahari'},
+                {color: 'yellow', emoji: '🌻', name: 'Bunga Matahari'},
+                {color: 'blue', emoji: '🐋', name: 'Ikan Paus'},
+                {color: 'blue', emoji: '🌊', name: 'Ombak Laut'},
+                {color: 'blue', emoji: '🚙', name: 'Kereta Biru'}
+            ];
+            
+            // Shuffle items for variety
+            items.sort(() => Math.random() - 0.5);
+            
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'draggable bg-white rounded-lg p-4 text-center shadow-lg';
+                div.dataset.color = item.color;
+                div.innerHTML = `
+                    <div class="text-4xl mb-2">${item.emoji}</div>
+                    <div class="text-sm font-semibold text-${item.color}-600">${item.name}</div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Reinitialize drag and drop
+            initializeDragAndDrop();
+        }
+        
+        function showAllItems() {
+            resetAllItems();
+        }
+
+        function resetGame() {
+            score = 0;
+            updateScore();
+            document.getElementById('successMessage').classList.add('hidden');
+            showAllItems();
+        }
+        
+        // Add shake animation and celebration message animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+            
+            @keyframes celebrateMessage {
+                0% { 
+                    transform: translate(-50%, -50%) scale(0.5);
+                    opacity: 0;
+                }
+                20% { 
+                    transform: translate(-50%, -50%) scale(1.2);
+                    opacity: 1;
+                }
+                80% { 
+                    transform: translate(-50%, -50%) scale(1);
+                    opacity: 1;
+                }
+                100% { 
+                    transform: translate(-50%, -80%) scale(0.8);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Event listeners
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+        
+        // Initialize the game
+        initializeDragAndDrop();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9922a724538af594',t:'MTc2MTA2OTYxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
